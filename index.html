@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Giải Cứu Nhà Thám Hiểm Internet - Tin học 6</title>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #818CF8;
+    --secondary: #EC4899;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --bg-dark: #0F172A;
+    --card-bg: rgba(255, 255, 255, 0.95);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 40%, #312E81 100%);
+  }
+
+  /* Container 16:9 */
+  .game-wrapper {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .game-container {
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    position: relative;
+    background: linear-gradient(180deg, #1E1B4B 0%, #312E81 50%, #4C1D95 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(79, 70, 229, 0.4);
+  }
+
+  /* Background decorations */
+  .bg-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50px;
+    animation: float 12s ease-in-out infinite;
+  }
+
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+
+  .cloud1 { width: 120px; height: 40px; top: 12%; left: 8%; animation-delay: 0s; }
+  .cloud1::before { width: 50px; height: 50px; top: -25px; left: 20px; }
+  .cloud1::after { width: 40px; height: 40px; top: -18px; left: 55px; }
+
+  .cloud2 { width: 160px; height: 50px; top: 25%; right: 10%; animation-delay: -3s; }
+  .cloud2::before { width: 60px; height: 60px; top: -30px; left: 30px; }
+  .cloud2::after { width: 45px; height: 45px; top: -20px; left: 80px; }
+
+  .cloud3 { width: 100px; height: 35px; bottom: 20%; left: 15%; animation-delay: -6s; }
+  .cloud3::before { width: 40px; height: 40px; top: -20px; left: 15px; }
+  .cloud3::after { width: 35px; height: 35px; top: -15px; left: 50px; }
+
+  .star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 2s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-20px) translateX(10px); }
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* Screens */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+    z-index: 10;
+  }
+
+  .screen.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ===== START SCREEN ===== */
+  .start-title {
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(129, 140, 248, 0.8), 0 4px 0 #312E81;
+    margin-bottom: 1.5%;
+    letter-spacing: 1px;
+  }
+
+  .start-subtitle {
+    font-size: clamp(0.9rem, 2vw, 1.3rem);
+    color: #C7D2FE;
+    margin-bottom: 3%;
+    font-weight: 600;
+  }
+
+  .story-box {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 3% 4%;
+    max-width: 75%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 4px rgba(129, 140, 248, 0.3);
+    position: relative;
+    margin-bottom: 3%;
+  }
+
+  .story-box::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-bottom: 16px solid white;
+  }
+
+  .robot-avatar {
+    width: clamp(70px, 12vw, 110px);
+    height: clamp(70px, 12vw, 110px);
+    background: linear-gradient(145deg, #818CF8, #4F46E5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin: 0 auto 2%;
+    box-shadow: 0 10px 30px rgba(79, 70, 229, 0.5), inset 0 -6px 0 rgba(0,0,0,0.15);
+    animation: bounce 2s ease-in-out infinite;
+    border: 4px solid #C7D2FE;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .story-text {
+    font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+    color: #1E1B4B;
+    line-height: 1.6;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 36px;
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #EC4899, #DB2777);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #9D174D, 0 12px 25px rgba(236, 72, 153, 0.4);
+    transition: all 0.15s ease;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 0 #9D174D, 0 16px 30px rgba(236, 72, 153, 0.5);
+  }
+
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #9D174D, 0 6px 15px rgba(236, 72, 153, 0.3);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6366F1, #4F46E5);
+    box-shadow: 0 8px 0 #3730A3, 0 12px 25px rgba(79, 70, 229, 0.4);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 11px 0 #3730A3, 0 16px 30px rgba(79, 70, 229, 0.5);
+  }
+
+  .btn-primary:active {
+    box-shadow: 0 4px 0 #3730A3, 0 6px 15px rgba(79, 70, 229, 0.3);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #34D399, #10B981);
+    box-shadow: 0 8px 0 #047857, 0 12px 25px rgba(16, 185, 129, 0.4);
+  }
+
+  .btn-success:hover {
+    box-shadow: 0 11px 0 #047857, 0 16px 30px rgba(16, 185, 129, 0.5);
+  }
+
+  .btn-success:active {
+    box-shadow: 0 4px 0 #047857, 0 6px 15px rgba(16, 185, 129, 0.3);
+  }
+
+  /* Gates preview */
+  .gates-preview {
+    display: flex;
+    gap: 4%;
+    margin-top: 2%;
+  }
+
+  .gate {
+    width: clamp(50px, 8vw, 80px);
+    height: clamp(60px, 10vw, 100px);
+    background: linear-gradient(180deg, #6366F1, #4338CA);
+    border-radius: 12px 12px 4px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    box-shadow: 0 6px 0 #312E81, inset 0 0 20px rgba(255,255,255,0.1);
+    position: relative;
+    transition: all 0.5s ease;
+  }
+
+  .gate.locked::after {
+    content: '🔒';
+    position: absolute;
+    font-size: 1.2em;
+  }
+
+  .gate.unlocked {
+    background: linear-gradient(180deg, #34D399, #059669);
+    box-shadow: 0 6px 0 #047857, 0 0 30px rgba(16, 185, 129, 0.6);
+  }
+
+  .gate.unlocked::after {
+    content: '✅';
+  }
+
+  /* ===== QUESTION SCREEN ===== */
+  .top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5% 3%;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+  }
+
+  .progress-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-text {
+    color: #C7D2FE;
+    font-weight: 700;
+    font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+  }
+
+  .progress-bar-bg {
+    width: clamp(100px, 18vw, 180px);
+    height: 12px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #34D399, #10B981);
+    border-radius: 20px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+  }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(239, 68, 68, 0.2);
+    padding: 6px 16px;
+    border-radius: 30px;
+    border: 2px solid rgba(239, 68, 68, 0.4);
+  }
+
+  .timer-box.warning {
+    animation: pulse-red 0.5s ease infinite;
+    background: rgba(239, 68, 68, 0.4);
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .timer-icon {
+    font-size: 1.2rem;
+  }
+
+  .timer-value {
+    color: #FCA5A5;
+    font-weight: 800;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    min-width: 28px;
+    text-align: center;
+  }
+
+  .question-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding-top: 6%;
+  }
+
+  .question-number {
+    font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+    color: #A5B4FC;
+    font-weight: 700;
+    margin-bottom: 1%;
+    letter-spacing: 1px;
+  }
+
+  .question-text {
+    font-size: clamp(1.15rem, 2.5vw, 1.8rem);
+    color: #fff;
+    font-weight: 800;
+    text-align: center;
+    max-width: 85%;
+    line-height: 1.4;
+    margin-bottom: 3%;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5% 3%;
+    width: 85%;
+    max-width: 900px;
+  }
+
+  .option-btn {
+    background: var(--card-bg);
+    border: none;
+    border-radius: 18px;
+    padding: 3.5% 4%;
+    font-size: clamp(1rem, 1.9vw, 1.35rem);
+    font-weight: 700;
+    color: #1E1B4B;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 0 #CBD5E1, 0 10px 20px rgba(0,0,0,0.15);
+    transition: all 0.15s ease;
+    font-family: inherit;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 0 #CBD5E1, 0 14px 25px rgba(0,0,0,0.2);
+  }
+
+  .option-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #CBD5E1, 0 5px 10px rgba(0,0,0,0.1);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    width: clamp(32px, 4.5vw, 42px);
+    height: clamp(32px, 4.5vw, 42px);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .option-btn:nth-child(1) .option-letter { background: linear-gradient(135deg, #F472B6, #EC4899); }
+  .option-btn:nth-child(2) .option-letter { background: linear-gradient(135deg, #60A5FA, #3B82F6); }
+  .option-btn:nth-child(3) .option-letter { background: linear-gradient(135deg, #34D399, #10B981); }
+  .option-btn:nth-child(4) .option-letter { background: linear-gradient(135deg, #FBBF24, #F59E0B); }
+
+  .option-btn.correct {
+    background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+    box-shadow: 0 6px 0 #059669, 0 0 30px rgba(16, 185, 129, 0.5);
+    color: #065F46;
+  }
+
+  .option-btn.wrong {
+    background: linear-gradient(135deg, #FEE2E2, #FECACA);
+    box-shadow: 0 6px 0 #DC2626;
+    color: #991B1B;
+    animation: shake 0.5s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-8px); }
+    80% { transform: translateX(8px); }
+  }
+
+  /* Feedback popup */
+  .feedback {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    background: white;
+    padding: 2.5% 4%;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .feedback.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .feedback-icon {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin-bottom: 8px;
+  }
+
+  .feedback-text {
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    font-weight: 800;
+    color: #1E1B4B;
+  }
+
+  .feedback.success .feedback-text { color: #059669; }
+  .feedback.error .feedback-text { color: #DC2626; }
+
+  /* ===== VICTORY SCREEN ===== */
+  .victory-title {
+    font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+    font-weight: 900;
+    color: #FCD34D;
+    text-shadow: 0 0 30px rgba(252, 211, 77, 0.6), 0 4px 0 #B45309;
+    margin-bottom: 1%;
+    animation: victory-bounce 1s ease infinite;
+  }
+
+  @keyframes victory-bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .victory-sub {
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+    color: #E0E7FF;
+    font-weight: 700;
+    margin-bottom: 2%;
+  }
+
+  .lesson-box {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    border-radius: 20px;
+    padding: 2.5% 4%;
+    margin: 2% 0 3%;
+    box-shadow: 0 0 40px rgba(124, 58, 237, 0.5), 0 10px 0 #3730A3;
+    max-width: 80%;
+  }
+
+  .lesson-title {
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .gates-final {
+    display: flex;
+    gap: 5%;
+    margin: 2% 0;
+  }
+
+  .gate.final {
+    animation: unlock-gate 0.8s ease forwards;
+  }
+
+  @keyframes unlock-gate {
+    0% { transform: scale(1) rotateY(0); }
+    50% { transform: scale(1.2) rotateY(90deg); }
+    100% { transform: scale(1) rotateY(0); }
+  }
+
+  /* Controls */
+  .controls {
+    position: absolute;
+    bottom: 2%;
+    right: 2%;
+    display: flex;
+    gap: 10px;
+    z-index: 30;
+  }
+
+  .ctrl-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+
+  .ctrl-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1);
+  }
+
+  /* Particles / Fireworks */
+  .particle {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    z-index: 100;
+  }
+
+  .firework {
+    position: absolute;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Floating icons */
+  .float-icon {
+    position: absolute;
+    font-size: 1.8rem;
+    opacity: 0.25;
+    animation: float-icon 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes float-icon {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-25px) rotate(15deg); }
+  }
+</style>
+</head>
+<body>
+<div class="game-wrapper">
+  <div class="game-container" id="game">
+    <!-- Background -->
+    <div class="bg-decor" id="bgDecor">
+      <div class="cloud cloud1"></div>
+      <div class="cloud cloud2"></div>
+      <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div class="screen active" id="startScreen">
+      <div class="start-title">🎮 GIẢI CỨU NHÀ THÁM HIỂM INTERNET</div>
+      <div class="start-subtitle">Bài 6 – Khám phá thông tin trên Internet</div>
+
+      <div class="robot-avatar">🤖</div>
+
+      <div class="story-box">
+        <div class="story-text">
+          Xin chào các nhà thám hiểm! Tớ đang bị mắc kẹt trong thế giới Internet.<br>
+          Muốn mở khóa cánh cổng dữ liệu và giải cứu tớ, các bạn phải vượt qua <strong>3 thử thách kiến thức</strong>.<br>
+          Các bạn đã sẵn sàng chưa?
+        </div>
+      </div>
+
+      <div class="gates-preview">
+        <div class="gate locked" id="gate0">🚪</div>
+        <div class="gate locked" id="gate1">🚪</div>
+        <div class="gate locked" id="gate2">🚪</div>
+      </div>
+
+      <button class="btn btn-primary" id="btnStart" style="margin-top: 3%;">
+        🚀 BẮT ĐẦU THỬ THÁCH
+      </button>
+    </div>
+
+    <!-- QUESTION SCREEN -->
+    <div class="screen" id="questionScreen">
+      <div class="top-bar">
+        <div class="progress-info">
+          <span class="progress-text" id="progressText">Câu 1/3</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+        </div>
+        <div class="timer-box" id="timerBox">
+          <span class="timer-icon">⏱️</span>
+          <span class="timer-value" id="timerValue">15</span>
+        </div>
+      </div>
+
+      <div class="question-area">
+        <div class="question-number" id="qNumber">THỬ THÁCH 1</div>
+        <div class="question-text" id="qText"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <div class="feedback" id="feedback">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div class="feedback-text" id="feedbackText"></div>
+      </div>
+    </div>
+
+    <!-- VICTORY SCREEN -->
+    <div class="screen" id="victoryScreen">
+      <div class="victory-title">🏆 CHÚC MỪNG CÁC NHÀ THÁM HIỂM!</div>
+      <div class="victory-sub">Các bạn đã vượt qua cả 3 thử thách!</div>
+
+      <div class="robot-avatar" style="animation: bounce 1.2s ease-in-out infinite;">🤖</div>
+
+      <div class="story-box" style="max-width: 70%;">
+        <div class="story-text">
+          Các bạn thật tuyệt vời! Nhưng thế giới Internet còn vô vàn điều thú vị.<br>
+          Làm thế nào để khám phá thông tin trên Internet một cách hiệu quả?<br>
+          <strong>Hãy cùng bước vào bài học hôm nay nhé!</strong>
+        </div>
+      </div>
+
+      <div class="gates-final">
+        <div class="gate unlocked final">🚪</div>
+        <div class="gate unlocked final">🚪</div>
+        <div class="gate unlocked final">🚪</div>
+      </div>
+
+      <div class="lesson-box">
+        <div class="lesson-title">🌐 BÀI 6: KHÁM PHÁ THÔNG TIN TRÊN INTERNET</div>
+      </div>
+
+      <button class="btn btn-success" id="btnReplay">
+        🔄 CHƠI LẠI
+      </button>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="ctrl-btn" id="btnSound" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const questions = [
+  {
+    q: "Để truy cập một trang web, em thường sử dụng phần mềm nào?",
+    options: [
+      "Phần mềm trình chiếu",
+      "Trình duyệt web",
+      "Phần mềm bảng tính",
+      "Phần mềm vẽ hình"
+    ],
+    correct: 1
+  },
+  {
+    q: "Địa chỉ nào sau đây được gọi là địa chỉ của một trang web?",
+    options: [
+      "www.google.com",
+      "123 + 456",
+      "10 × 5",
+      "Nguyễn Văn An"
+    ],
+    correct: 0
+  },
+  {
+    q: "Khi muốn tìm kiếm thông tin trên Internet, em có thể sử dụng công cụ nào?",
+    options: [
+      "Máy tính bỏ túi",
+      "Trình phát nhạc",
+      "Máy tìm kiếm",
+      "Phần mềm soạn thảo văn bản"
+    ],
+    correct: 2
+  }
+];
+
+// ==================== STATE ====================
+let currentQ = 0;
+let timer = null;
+let timeLeft = 15;
+let soundOn = true;
+let isAnswering = false;
+let audioCtx = null;
+
+// ==================== DOM ====================
+const startScreen = document.getElementById('startScreen');
+const questionScreen = document.getElementById('questionScreen');
+const victoryScreen = document.getElementById('victoryScreen');
+const btnStart = document.getElementById('btnStart');
+const btnReplay = document.getElementById('btnReplay');
+const btnSound = document.getElementById('btnSound');
+const qText = document.getElementById('qText');
+const qNumber = document.getElementById('qNumber');
+const optionsGrid = document.getElementById('optionsGrid');
+const progressText = document.getElementById('progressText');
+const progressBar = document.getElementById('progressBar');
+const timerValue = document.getElementById('timerValue');
+const timerBox = document.getElementById('timerBox');
+const feedback = document.getElementById('feedback');
+const feedbackIcon = document.getElementById('feedbackIcon');
+const feedbackText = document.getElementById('feedbackText');
+const bgDecor = document.getElementById('bgDecor');
+
+// ==================== AUDIO ====================
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+function playTone(freq, duration, type = 'sine', volume = 0.3) {
+  if (!soundOn || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playSuccess() {
+  if (!soundOn) return;
+  initAudio();
+  playTone(523, 0.12, 'sine', 0.25);
+  setTimeout(() => playTone(659, 0.12, 'sine', 0.25), 100);
+  setTimeout(() => playTone(784, 0.12, 'sine', 0.25), 200);
+  setTimeout(() => playTone(1047, 0.25, 'sine', 0.3), 320);
+}
+
+function playError() {
+  if (!soundOn) return;
+  initAudio();
+  playTone(200, 0.15, 'sawtooth', 0.2);
+  setTimeout(() => playTone(150, 0.2, 'sawtooth', 0.2), 150);
+}
+
+function playClick() {
+  if (!soundOn) return;
+  initAudio();
+  playTone(600, 0.06, 'square', 0.15);
+}
+
+function playWin() {
+  if (!soundOn) return;
+  initAudio();
+  const notes = [523, 659, 784, 1047, 784, 1047, 1319];
+  notes.forEach((n, i) => {
+    setTimeout(() => playTone(n, 0.18, 'sine', 0.25), i * 120);
+  });
+}
+
+function playTick() {
+  if (!soundOn) return;
+  initAudio();
+  playTone(800, 0.04, 'square', 0.1);
+}
+
+// ==================== PARTICLES ====================
+function createStars() {
+  for (let i = 0; i < 40; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 2 + 's';
+    star.style.width = (2 + Math.random() * 3) + 'px';
+    star.style.height = star.style.width;
+    bgDecor.appendChild(star);
+  }
+}
+
+function createFloatIcons() {
+  const icons = ['🌐', '💻', '📡', '☁️', '🔍', '📶', '💾', '🖥️'];
+  icons.forEach((icon, i) => {
+    const el = document.createElement('div');
+    el.className = 'float-icon';
+    el.textContent = icon;
+    el.style.left = (8 + i * 12) + '%';
+    el.style.top = (15 + (i % 3) * 25) + '%';
+    el.style.animationDelay = (i * 0.7) + 's';
+    bgDecor.appendChild(el);
+  });
+}
+
+function spawnFirework(x, y) {
+  const colors = ['#F472B6', '#60A5FA', '#34D399', '#FBBF24', '#A78BFA', '#F87171'];
+  for (let i = 0; i < 24; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (i / 24) * Math.PI * 2;
+    const velocity = 60 + Math.random() * 80;
+    const size = 4 + Math.random() * 6;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    p.style.boxShadow = `0 0 ${size}px ${p.style.background}`;
+    document.getElementById('game').appendChild(p);
+
+    const dx = Math.cos(angle) * velocity;
+    const dy = Math.sin(angle) * velocity;
+    let life = 1;
+    const anim = () => {
+      life -= 0.02;
+      if (life <= 0) {
+        p.remove();
+        return;
+      }
+      const curX = parseFloat(p.style.left) + dx * 0.04;
+      const curY = parseFloat(p.style.top) + dy * 0.04 + (1 - life) * 2;
+      p.style.left = curX + 'px';
+      p.style.top = curY + 'px';
+      p.style.opacity = life;
+      requestAnimationFrame(anim);
+    };
+    requestAnimationFrame(anim);
+  }
+}
+
+function bigFireworks() {
+  const container = document.getElementById('game');
+  const rect = container.getBoundingClientRect();
+  for (let i = 0; i < 6; i++) {
+    setTimeout(() => {
+      const x = rect.width * (0.2 + Math.random() * 0.6);
+      const y = rect.height * (0.2 + Math.random() * 0.4);
+      spawnFirework(x, y);
+    }, i * 200);
+  }
+}
+
+// ==================== GAME LOGIC ====================
+function showScreen(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  screen.classList.add('active');
+}
+
+function startGame() {
+  playClick();
+  currentQ = 0;
+  // Reset gates
+  for (let i = 0; i < 3; i++) {
+    const g = document.getElementById('gate' + i);
+    if (g) {
+      g.classList.remove('unlocked');
+      g.classList.add('locked');
+    }
+  }
+  showScreen(questionScreen);
+  loadQuestion();
+}
+
+function loadQuestion() {
+  isAnswering = false;
+  const q = questions[currentQ];
+  qNumber.textContent = `THỬ THÁCH ${currentQ + 1}`;
+  qText.textContent = q.q;
+  progressText.textContent = `Câu ${currentQ + 1}/3`;
+  progressBar.style.width = ((currentQ) / 3 * 100) + '%';
+
+  optionsGrid.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    optionsGrid.appendChild(btn);
+  });
+
+  // Timer
+  timeLeft = 15;
+  timerValue.textContent = timeLeft;
+  timerBox.classList.remove('warning');
+  clearInterval(timer);
+  timer = setInterval(() => {
+    timeLeft--;
+    timerValue.textContent = timeLeft;
+    if (timeLeft <= 5) {
+      timerBox.classList.add('warning');
+      playTick();
+    }
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      // Time out - treat as wrong, allow retry
+      showFeedback(false, true);
+    }
+  }, 1000);
+}
+
+function selectAnswer(index) {
+  if (isAnswering) return;
+  isAnswering = true;
+  clearInterval(timer);
+  playClick();
+
+  const q = questions[currentQ];
+  const buttons = optionsGrid.querySelectorAll('.option-btn');
+
+  if (index === q.correct) {
+    // Correct
+    buttons[index].classList.add('correct');
+    buttons.forEach(b => b.disabled = true);
+    playSuccess();
+
+    // Unlock gate
+    const gate = document.getElementById('gate' + currentQ);
+    if (gate) {
+      gate.classList.remove('locked');
+      gate.classList.add('unlocked');
+    }
+
+    // Fireworks at center
+    const container = document.getElementById('game');
+    const rect = container.getBoundingClientRect();
+    spawnFirework(rect.width / 2, rect.height / 2);
+    setTimeout(() => spawnFirework(rect.width * 0.3, rect.height * 0.4), 150);
+    setTimeout(() => spawnFirework(rect.width * 0.7, rect.height * 0.4), 300);
+
+    showFeedback(true);
+
+    setTimeout(() => {
+      feedback.classList.remove('show');
+      currentQ++;
+      progressBar.style.width = (currentQ / 3 * 100) + '%';
+      if (currentQ >= 3) {
+        setTimeout(showVictory, 400);
+      } else {
+        loadQuestion();
+      }
+    }, 1800);
+  } else {
+    // Wrong - allow retry
+    buttons[index].classList.add('wrong');
+    playError();
+    showFeedback(false);
+
+    setTimeout(() => {
+      feedback.classList.remove('show');
+      buttons[index].classList.remove('wrong');
+      isAnswering = false;
+      // Restart timer with remaining or full 10s
+      timeLeft = Math.max(timeLeft, 10);
+      timerValue.textContent = timeLeft;
+      timerBox.classList.remove('warning');
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        timerValue.textContent = timeLeft;
+        if (timeLeft <= 5) {
+          timerBox.classList.add('warning');
+          playTick();
+        }
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          showFeedback(false, true);
+        }
+      }, 1000);
+    }, 1400);
+  }
+}
+
+function showFeedback(correct, timeout = false) {
+  feedback.classList.remove('success', 'error');
+  if (correct) {
+    feedback.classList.add('success');
+    feedbackIcon.textContent = '🎉';
+    feedbackText.textContent = 'CHÍNH XÁC! Bạn thật thông minh!';
+  } else {
+    feedback.classList.add('error');
+    feedbackIcon.textContent = timeout ? '⏰' : '😅';
+    feedbackText.textContent = timeout
+      ? 'Hết giờ rồi! Hãy chọn đáp án nào!'
+      : 'Ối! Chưa chính xác rồi! Hãy thử lại nhé!';
+  }
+  feedback.classList.add('show');
+}
+
+function showVictory() {
+  playWin();
+  showScreen(victoryScreen);
+  bigFireworks();
+  setTimeout(bigFireworks, 800);
+  setTimeout(bigFireworks, 1600);
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  btnSound.textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) {
+    initAudio();
+    playClick();
+  }
+}
+
+// ==================== INIT ====================
+btnStart.addEventListener('click', () => {
+  initAudio();
+  startGame();
+});
+btnReplay.addEventListener('click', () => {
+  playClick();
+  showScreen(startScreen);
+});
+btnSound.addEventListener('click', toggleSound);
+
+createStars();
+createFloatIcons();
+
+// Prevent context menu for cleaner classroom use
+document.addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>
